@@ -4,6 +4,9 @@
 #include <vector>
 
 #include "shapes.h"
+#include "moved.h"
+#include <chrono>
+#include <thread>
 
 using paint::p_t;
 
@@ -128,7 +131,11 @@ int main()
   try {
     tests();
 
-    Canvas c(26, 30);
+    std::cout << "\033[2J";
+    for (size_t t = 0; t < 80; ++t) {
+    Canvas c(26, 34);
+    auto B = [t](const IDraw& s) { return Moved(s, jump, t); };
+    auto H = [t](const IDraw& s) { return Moved(s, beret_jump, t); };
 
     // Контур
     Polygon body({{8, 5}, {17, 5}, {17, 6}, {20, 6}, {20, 7}, {22, 7}, {22, 8}, {23, 8}, {23, 9}, {24, 9},
@@ -143,46 +150,50 @@ int main()
     Rect left_foot({7, 27}, {11, 29});
     Rect right_foot({14, 27}, {18, 29});
 
-    c.draw(body, BLACK);
-    c.draw(beret, BLACK);
-    c.draw(left_arm, BLACK);
-    c.draw(right_arm, BLACK);
-    c.draw(left_foot, BLACK);
-    c.draw(right_foot, BLACK);
-    c.draw(Pt({12, 1}), BLACK);               // хвостик берета
-    c.draw(Pt({13, 0}), BLACK);
+    c.draw(B(body), BLACK);
+    c.draw(H(beret), BLACK);
+    c.draw(B(left_arm), BLACK);
+    c.draw(B(right_arm), BLACK);
+    c.draw(B(left_foot), BLACK);
+    c.draw(B(right_foot), BLACK);
+    c.draw(H(Pt({12, 1})), BLACK);               // хвостик берета
+    c.draw(H(Pt({13, 0})), BLACK);
 
     // ушки
     for (int y = 7; y <= 15; ++y) {
-      c.draw(Pt({5, y}), BLACK);
-      c.draw(Pt({20, y}), BLACK);
+      c.draw(B(Pt({5, y})), BLACK);
+      c.draw(B(Pt({20, y})), BLACK);
     }
 
     // Заливка
-    c.fill({12, 10}, YELLOW);
-    c.fill({13, 3}, BROWN);
-    c.fill({2, 11}, YELLOW);     // ушки
-    c.fill({23, 11}, YELLOW);
-    c.fill({3, 20}, YELLOW);     // ручки
-    c.fill({22, 20}, YELLOW);
-    c.fill({9, 28}, YELLOW);     // лапки
-    c.fill({16, 28}, YELLOW);
+    c.fill(B(Pt({12, 10})).begin(), YELLOW);
+    c.fill(H(Pt({13, 3})).begin(), BROWN);
+    c.fill(B(Pt({2, 11})).begin(), YELLOW);     // ушки
+    c.fill(B(Pt({23, 11})).begin(), YELLOW);
+    c.fill(B(Pt({3, 20})).begin(), YELLOW);     // ручки
+    c.fill(B(Pt({22, 20})).begin(), YELLOW);
+    c.fill(B(Pt({9, 28})).begin(), YELLOW);     // лапки
+    c.fill(B(Pt({16, 28})).begin(), YELLOW);
 
     // мордашка
-    c.draw(Rect({7, 10}, {8, 11}), BLACK);
-    c.draw(Rect({17, 10}, {18, 11}), BLACK);
-    c.draw(Pt({7, 10}), WHITE);
-    c.draw(Pt({17, 10}), WHITE);
-    c.draw(Rect({6, 12}, {7, 13}), PINK);
-    c.draw(Rect({18, 12}, {19, 13}), PINK);
-    c.draw(Pt({10, 12}), BLACK);
-    c.draw(Pt({11, 13}), BLACK);
-    c.draw(Pt({12, 12}), BLACK);
-    c.draw(Pt({13, 12}), BLACK);
-    c.draw(Pt({14, 13}), BLACK);
-    c.draw(Pt({15, 12}), BLACK);
+    c.draw(B(Rect({7, 10}, {8, 11})), BLACK);
+    c.draw(B(Rect({17, 10}, {18, 11})), BLACK);
+    c.draw(B(Pt({7, 10})), WHITE);
+    c.draw(B(Pt({17, 10})), WHITE);
+    c.draw(B(Rect({6, 12}, {7, 13})), PINK);
+    c.draw(B(Rect({18, 12}, {19, 13})), PINK);
+    c.draw(B(Pt({10, 12})), BLACK);
+    c.draw(B(Pt({11, 13})), BLACK);
+    c.draw(B(Pt({12, 12})), BLACK);
+    c.draw(B(Pt({13, 12})), BLACK);
+    c.draw(B(Pt({14, 13})), BLACK);
+    c.draw(B(Pt({15, 12})), BLACK);
 
+    std::cout << "\033[H";
     c.print();
+    std::cout.flush();
+    std::this_thread::sleep_for(std::chrono::milliseconds(120));
+    }
   } catch (const std::exception& e) {
     std::cerr << "Ошибка: " << e.what() << '\n';
     return 1;
